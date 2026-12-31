@@ -1226,9 +1226,20 @@ def main() -> None:
 
                 # --- 02. DIMENSIONS, ÉCHELLE & TUILES ---
                 with st.expander("02 · DIMENSIONS, ÉCHELLE & TUILES", expanded=False):
+                    unlock_large_dims = st.checkbox(
+                        "Débloquer grands formats (> 120 cm / tuiles > 40 cm)",
+                        value=False,
+                        help="⚠️ Seulement en local / hors-ligne (risque de dépassement mémoire en ligne).",
+                    )
+                    if unlock_large_dims:
+                        st.caption("⚠️ Mode grands formats : **seulement en local / hors-ligne** (jusqu'à 300 cm, tuiles 50 cm).")
+
+                    max_total_cm = 300.0 if unlock_large_dims else 120.0
+                    max_tile_cm = 50.0 if unlock_large_dims else 40.0
+
                     sel_mode = st.session_state["selection_mode"]
                     if sel_mode == "circle":
-                        width_cm = st.number_input("Diamètre final (cm)", min_value=5.0, max_value=300.0, value=30.0, step=2.0)
+                        width_cm = st.number_input("Diamètre final (cm)", min_value=5.0, max_value=max_total_cm, value=30.0, step=2.0)
                         height_cm = width_cm
 
                         sizing_mode = st.radio(
@@ -1278,7 +1289,7 @@ def main() -> None:
                     elif st.session_state["active_polygon_wgs84"] is not None:
                         poly_bbox = compute_bbox_from_polygon_wgs84(st.session_state["active_polygon_wgs84"], padding_ratio=0.03)
                         poly_aspect = poly_bbox["geo_width_m"] / max(poly_bbox["geo_height_m"], 1.0)
-                        width_cm = st.number_input("Largeur totale (cm)", min_value=5.0, max_value=300.0, value=40.0, step=5.0)
+                        width_cm = st.number_input("Largeur totale (cm)", min_value=5.0, max_value=max_total_cm, value=40.0, step=5.0)
                         height_cm = round(width_cm / poly_aspect, 2)
                         st.caption(f"Hauteur proportionnelle : **{height_cm:.1f} cm**")
                         bbox_info = poly_bbox
@@ -1290,13 +1301,13 @@ def main() -> None:
 
                         col_w, col_h = st.columns(2)
                         with col_w:
-                            width_cm = st.number_input("Largeur (cm)", min_value=5.0, max_value=300.0, value=40.0, step=5.0)
+                            width_cm = st.number_input("Largeur (cm)", min_value=5.0, max_value=max_total_cm, value=40.0, step=5.0)
                         with col_h:
                             if fixed_ratio is not None:
                                 height_cm = round(width_cm / fixed_ratio, 2)
                                 st.number_input("Hauteur (cm)", value=height_cm, disabled=True)
                             else:
-                                height_cm = st.number_input("Hauteur (cm)", min_value=5.0, max_value=300.0, value=40.0, step=5.0)
+                                height_cm = st.number_input("Hauteur (cm)", min_value=5.0, max_value=max_total_cm, value=40.0, step=5.0)
 
                         aspect_ratio = width_cm / max(height_cm, 0.1)
 
@@ -1347,9 +1358,9 @@ def main() -> None:
 
                     t_col1, t_col2 = st.columns(2)
                     with t_col1:
-                        max_tile_w_cm = st.number_input("Tuile max X (cm)", min_value=5.0, max_value=50.0, value=20.0, step=1.0)
+                        max_tile_w_cm = st.number_input("Tuile max X (cm)", min_value=5.0, max_value=max_tile_cm, value=20.0, step=1.0)
                     with t_col2:
-                        max_tile_h_cm = st.number_input("Tuile max Y (cm)", min_value=5.0, max_value=50.0, value=20.0, step=1.0)
+                        max_tile_h_cm = st.number_input("Tuile max Y (cm)", min_value=5.0, max_value=max_tile_cm, value=20.0, step=1.0)
 
                     clip_poly_mm = None
                     if has_active_poly and st.session_state["clip_to_polygon"]:
