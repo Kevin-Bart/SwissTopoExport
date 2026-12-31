@@ -1420,15 +1420,35 @@ def main() -> None:
 
                 # --- 04. RÉSOLUTION & LISSAGE ---
                 with st.expander("04 · RÉSOLUTION & LISSAGE (σ)", expanded=False):
+                    unlock_high_res = st.checkbox(
+                        "Débloquer haute résolution (jusqu'à 3 pts/mm)",
+                        value=False,
+                        help="⚠️ Seulement en local (risque de dépassement mémoire sur le cloud).",
+                    )
+                    if unlock_high_res:
+                        st.caption("⚠️ Mode haute densité : **seulement en local**.")
+
+                    max_pts = 3.0 if unlock_high_res else 1.0
+
                     pts_per_mm = st.slider(
                         "Densité de maillage (points / mm)",
                         min_value=0.25,
-                        max_value=2.5,
-                        value=2.0,
+                        max_value=max_pts,
+                        value=1.0,
                         step=0.05,
-                        help="Nombre de points d'altitude par millimètre imprimé (défaut : 2,0 pts/mm).",
+                        help=(
+                            "Nombre de points d'altitude par millimètre imprimé (défaut : 1,0"
+                            " pts/mm)."
+                        ),
                     )
-                    dem_res_m = st.selectbox("Source swissALTI3D", [2.0, 0.5], index=0, format_func=lambda v: f"{v:g} m / pixel")
+
+                    dem_res_m = st.selectbox(
+                        "Source swissALTI3D",
+                        [2.0, 0.5],
+                        index=0,
+                        format_func=lambda v: f"{v:g} m / pixel",
+                    )
+
                     smoothing_sigma = st.slider(
                         "Lissage gaussien (sigma)",
                         0.0,
@@ -1436,10 +1456,10 @@ def main() -> None:
                         1.0,
                         0.1,
                         help=(
-                            "Filtre gaussien appliqué au relief avant triangulation. "
-                            "• 0.0 : relief brut exact Swisstopo. "
-                            "• 0.5 – 1.0 : atténue les micro-aspérités pour une surface propre (défaut : 1,0). "
-                            "• 1.5 – 2.5 : rendu très adouci et esthétique."
+                            "Filtre gaussien appliqué au relief avant triangulation. • 0.0 :"
+                            " relief brut exact Swisstopo. • 0.5 – 1.0 : atténue les"
+                            " micro-aspérités pour une surface propre (défaut : 1,0). • 1.5 – 2.5"
+                            " : rendu très adouci et esthétique."
                         ),
                     )
 
